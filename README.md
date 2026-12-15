@@ -47,6 +47,7 @@ You never need to touch `index.html` or `style.css` for text or images.
 | All wording (both variants) | `script.js` → `WORDS` |
 | Which wording is used | `script.js` → `CONFIG.variant` |
 | Music file and volume | `script.js` → `CONFIG.music` |
+| Default colour theme | `script.js` → `CONFIG.theme` |
 | Colours, fonts, spacing | `style.css` → `:root` variables |
 | Photos | `images/image1.jpg` … `image6.jpg` |
 
@@ -64,6 +65,50 @@ const CONFIG = {
 - `"friend"` → warm, platonic wording ("Hey My Best Friend", "Reasons I'm Grateful For You")
 - `"love"` → romantic wording ("Hey My Love", "Reasons I Love You")
 
+### Colour themes 🎨
+
+The page ships with **8 colour themes**. The recipient picks one with the
+palette button (🎨) in the top-left corner, and the choice is remembered on
+their device.
+
+| Theme | ID | Look |
+| --- | --- | --- |
+| Rose | `rose` | warm wine + blush (default) |
+| Crimson | `crimson` | deep red |
+| Green | `emerald` | forest green |
+| Blue | `ocean` | ocean blue |
+| Yellow | `amber` | golden amber |
+| Violet | `violet` | purple |
+| Coral | `coral` | sunset orange |
+| Teal | `teal` | teal green |
+
+To change the **default** theme, edit one line in `script.js`:
+
+```js
+const CONFIG = {
+  variant: "friend",
+  theme: "rose",   // rose | crimson | emerald | ocean | amber | violet | coral | teal
+  ...
+};
+```
+
+The selected theme is saved in `localStorage` under the key `lovefriend-theme`
+and restored before the page paints, so there is no colour flash on reload.
+
+Each theme is a block of CSS variables in `style.css`:
+
+```css
+html[data-theme="ocean"]{
+  --wine:#1b4f8a;
+  --rose:#8fc0e8;
+  ...
+}
+```
+
+So adding a brand-new theme is just: add the block to `style.css`, add an entry
+to the `THEMES` array in `script.js`, and it shows up in the switcher
+automatically.
+
 ### Swapping the photos
 
 Drop your own images into `images/` and either name them `image1.jpg` …
@@ -77,7 +122,7 @@ Put your audio file in `music/` and update `CONFIG.music.src`:
 
 ```js
 music: {
-  src: "music/romanticMusic.mp3",
+  src: "music/romanticMusic.wav",
   volume: 0.5
 }
 ```

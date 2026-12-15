@@ -13,12 +13,34 @@ const CONFIG = {
   // Change this one line to switch the whole site between the two.
   variant: "friend",
 
+  // Which colour theme to start with. Any id from THEMES below works.
+  theme: "rose",
+
   music: {
     src: "music/romanticMusic.wav",
     volume: 0.5
   }
 
 };
+
+/* ---------------------------------------------------------------------
+   1b. THEMES  (the colour palettes the visitor can switch between)
+   --------------------------------------------------------------------- */
+const THEMES = [
+  { id: "rose",    label: "Rose",    from: "#e0a8a2", to: "#5c1626", meta: "#150a10" },
+  { id: "crimson", label: "Crimson", from: "#f0928f", to: "#7a0f22", meta: "#170608" },
+  { id: "emerald", label: "Green",   from: "#8fd8ae", to: "#145c3d", meta: "#04140d" },
+  { id: "ocean",   label: "Blue",    from: "#8fc0e8", to: "#1b4f8a", meta: "#06101f" },
+  { id: "amber",   label: "Yellow",  from: "#f0d488", to: "#8a6a12", meta: "#171304" },
+  { id: "violet",  label: "Violet",  from: "#b79ceb", to: "#4b2a8c", meta: "#100a1f" },
+  { id: "coral",   label: "Coral",   from: "#f0a883", to: "#8c3a1a", meta: "#190a06" },
+  { id: "teal",    label: "Teal",    from: "#86d6d0", to: "#0f5f5f", meta: "#041414" }
+];
+
+const THEME_KEY = "lovefriend-theme";
+
+/* Live colour used by the canvas particles; updated whenever the theme changes. */
+const ThemeState = { rgb: "224,168,162" };
 
 /* ---------------------------------------------------------------------
    2. WORDS  (all the text on the site, in plain English)
@@ -518,7 +540,7 @@ function initParticles() {
       const alpha = p.baseAlpha * (0.6 + 0.4 * Math.sin(p.twinklePhase));
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(230,190,180,${alpha})`;
+      ctx.fillStyle = `rgba(${ThemeState.rgb},${alpha})`;
       ctx.fill();
       p.y -= p.speedY;
       p.x += p.speedX;
@@ -529,4 +551,108 @@ function initParticles() {
     requestAnimationFrame(draw);
   }
   draw();
+}
+
+/* =====================================================================
+   Theme switcher
+   ===================================================================== */
+
+function themeById(id) {
+  return THEMES.find((t) => t.id === id) || THEMES[0];
+}
+
+function readAccentRGB() {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue("--rose-rgb")
+    .trim();
+  return value || ThemeState.rgb;
+}
+
+function applyTheme(id, persist = true) {
+  const theme = themeById(id);
+  document.documentElement.setAttribute("data-theme", theme.id);
+
+  const meta = document.getElementById("meta-theme-color");
+  if (meta) meta.setAttribute("content", theme.meta);
+
+  ThemeState.rgb = readAccentRGB();
+
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, theme.id); } catch (e) {}
+  }
+
+  document.querySelectorAll(".theme-swatch").forEach((swatch) => {
+    swatch.setAttribute("aria-pressed", String(swatch.dataset.theme === theme.id));
+  });
+
+  return theme;
+}
+
+function buildThemeGrid() {
+  const grid = document.getElementById("theme-grid");
+  if (!grid) return;
+
+  THEMES.forEach((theme) => {
+    const swatch = document.createElement("button");
+    swatch.type = "button";
+    swatch.className = "theme-swatch";
+    swatch.dataset.theme = theme.id;
+    swatch.setAttribute("role", "menuitemradio");
+    swatch.setAttribute("aria-pressed", "false");
+    swatch.setAttribute("aria-label", theme.label + " theme");
+    swatch.title = theme.label;
+    swatch.style.background = `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`;
+    swatch.addEventListener("click", () => {
+      applyTheme(theme.id);
+      closeThemePanel();
+    });
+    grid.appendChild(swatch);
+  });
+}
+
+function closeThemePanel() {
+  const panel = document.getElementById("theme-panel");
+  const toggle = document.getElementById("theme-toggle");
+  if (panel) panel.classList.remove("open");
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
+}
+
+function initThemeSwitcher() {
+  const toggle = document.getElementById("theme-toggle");
+  const panel = document.getElementById("theme-panel");
+
+  buildThemeGrid();
+
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+  applyTheme(saved || CONFIG.theme, false);
+
+  if (!toggle || !panel) return;
+
+  function closePanel() {
+    panel.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+  }
+
+  toggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const isOpen = panel.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  panel.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (event.target.classList.contains("theme-swatch")) closePanel();
+  });
+
+  document.addEventListener("click", closePanel);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closePanel();
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initThemeSwitcher);
+} else {
+  initThemeSwitcher();
 }
