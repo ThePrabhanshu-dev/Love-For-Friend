@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Dancing+Script:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="features.css">
 </head>
 <body>
 
@@ -81,6 +82,99 @@
     <div class="reasons-grid" id="reasons-grid"></div>
   </section>
 
+
+  <!-- ===== Feature 1: scratch-to-reveal gift envelope ===== -->
+  <section class="screen" id="screen-gift">
+    <div class="gift-stage" id="gift-stage">
+      <p class="ft-sub" id="gift-kicker"></p>
+      <h2 class="section-title" id="gift-title" style="margin-bottom:2vh"></h2>
+      <div class="envelope" id="gift-envelope" role="button" tabindex="0" aria-label="Open the sealed envelope">
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-seal">&#10084;&#65039;</div>
+      </div>
+      <div class="scratch-card" id="gift-card">
+        <canvas id="gift-canvas"></canvas>
+        <div class="scratch-inner">
+          <p class="scratch-secret" id="gift-secret-text"></p>
+          <p class="scratch-hint" id="gift-hint"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Feature 2: moments in time scrubber ===== -->
+  <section class="screen wide" id="screen-moments">
+    <h2 class="section-title" id="moments-title"></h2>
+    <p class="ft-sub" id="moments-hint"></p>
+    <div class="moments-stage">
+      <div class="moment-card" id="moments-card">
+        <div class="moment-photo"><img id="moments-img" alt="" /></div>
+        <div class="moment-info">
+          <p class="moment-date" id="moment-date"></p>
+          <p class="moment-text" id="moments-caption"></p>
+        </div>
+      </div>
+      <div class="moment-rail" id="moments-rail" tabindex="0" role="slider" aria-label="Scrub through the moments">
+        <div class="moment-line"></div>
+        <div class="moment-progress" id="moments-progress"></div>
+        <div class="moment-handle" id="moments-handle">&#10084;</div>
+      </div>
+      <div class="moment-stops" id="moments-stops"></div>
+    </div>
+  </section>
+
+  <!-- ===== Feature 3: password protected secret ===== -->
+  <section class="screen" id="screen-secret">
+    <h2 class="section-title" id="secret-title" style="margin-bottom:2vh"></h2>
+    <div class="secret-card locked" id="secret-card">
+      <div class="secret-lock" aria-hidden="true">&#128274;</div>
+      <p class="secret-teaser" id="secret-teaser"></p>
+      <form class="secret-form" id="secret-form" autocomplete="off">
+        <label class="sr-only" for="secret-input" id="secret-label"></label>
+        <input class="ft-input" type="password" id="secret-input" name="secret" />
+        <button class="ft-btn" type="submit" id="secret-button"></button>
+      </form>
+      <p class="secret-msg" id="secret-status" role="status" aria-live="polite"></p>
+      <div class="secret-content" id="secret-message"></div>
+    </div>
+  </section>
+
+  <!-- ===== Feature 4: guest photo wall ===== -->
+  <section class="screen wide" id="screen-wall">
+    <h2 class="section-title" id="wall-title"></h2>
+    <p class="ft-sub" id="wall-hint"></p>
+    <div class="wall-actions">
+      <label class="wall-upload-btn" for="wall-file">+ Add a photo</label>
+      <input type="file" id="wall-file" accept="image/*" style="display:none" />
+      <span class="wall-count" id="wall-count"></span>
+    </div>
+    <p class="wall-empty" id="wall-empty"></p>
+    <div class="wall-grid" id="wall-grid"></div>
+  </section>
+
+  <!-- ===== Feature 5: live stats + distance + share ===== -->
+  <section class="screen wide" id="stats-screen">
+    <h2 class="section-title" id="stats-title"></h2>
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-value" id="stat-time">0:00</span><span class="stat-label" id="stat-time-label"></span></div>
+      <div class="stat"><span class="stat-value" id="stat-visits">0</span><span class="stat-label" id="stat-visits-label"></span></div>
+      <div class="stat"><span class="stat-value" id="stat-photos">0</span><span class="stat-label" id="stat-photos-label"></span></div>
+    </div>
+    <div class="distance-card">
+      <p class="distance-title" id="distance-label"></p>
+      <div class="distance-row">
+        <select class="ft-select" id="distance-a" aria-label="First place"></select>
+        <span class="distance-arrow" aria-hidden="true">&#8596;</span>
+        <select class="ft-select" id="distance-b" aria-label="Second place"></select>
+      </div>
+      <p class="distance-value" id="distance-value"></p>
+      <p class="ft-sub" id="distance-miles" style="margin:.2rem 0 1rem"></p>
+      <div class="distance-line"><span class="distance-dot" id="distance-dot"></span></div>
+    </div>
+    <div class="share-wrap"><button class="ft-btn" id="share-button" type="button"></button></div>
+  </section>
+
   <section class="screen" id="screen-question">
     <h2 class="question-text" id="question-text"></h2>
     <div class="question-buttons">
@@ -109,5 +203,6 @@
 <div id="confetti-layer"></div>
 
 <script src="script.js"></script>
+<script src="features.js"></script>
 </body>
 </html>

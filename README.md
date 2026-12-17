@@ -130,6 +130,52 @@ music: {
 MP3, M4A and WAV all work in modern browsers. If the file cannot be loaded the
 page shows a small message instead of failing silently.
 
+## New features 🎁
+
+Five extra interactive bits live in `features.js` + `features.css` and work in
+**both** repositories. They are theme-aware (they follow whichever of the 8
+colours the visitor picked) and they degrade gracefully — if a section is
+removed from the HTML, the matching feature simply turns itself off.
+
+| # | Feature | Where | How it works |
+| --- | --- | --- | --- |
+| 1 | **Scratch-to-reveal gift envelope** | Sealed envelope screen | Tap the envelope to open it, then drag across the foil with your finger/mouse. The canvas underneath is revealed as you scratch, and the message pops out with a confetti burst once ~42% of the foil is gone. |
+| 2 | **"Moments in time" scrubber** | Drag the timeline | Drag the heart along the line (or use the ← → arrow keys) to scrub through every photo, with the caption and the progress bar following along. |
+| 3 | **Password-protected secret message** | Locked card | The message stays blurred until the right password is typed. The password lives in `script.js` → `CONFIG.secret.password`. A wrong guess shakes the card. |
+| 4 | **Guest photo wall** | Polaroid grid | The visitor can add their own photos. Each upload is downscaled to a small JPEG in a canvas and stored in `localStorage`, so the wall survives a reload without any server. Photos can be captioned and removed again. |
+| 5 | **Live stats + distance counter + share** | Stats screen | A live "time on this page" timer, a visit counter, a count of pinned memories, a great-circle distance calculator between two cities (with an animated dot on the line) and a share button that uses the Web Share API and falls back to copying the link. |
+
+### Changing the secret password
+
+```js
+const CONFIG = {
+  ...
+  secret: {
+    password: "friend"   // <- change this
+  }
+};
+```
+
+### Where the feature data is stored
+
+Everything stays on the visitor's own device, in `localStorage`:
+
+| Key | What it holds |
+| --- | --- |
+| `love-friend-wall` | the pinned photos (as small base64 JPEGs) |
+| `love-friend-visits` | how many times the page was opened |
+| `lovefriend-theme` | the chosen colour theme |
+
+The `love-` prefix changes with the variant (`love-love-` for the romantic
+repo), so the two sites never mix up each other's data.
+
+### Feature files
+
+| File | Purpose |
+| --- | --- |
+| `features.css` | all styling for the five features (uses the same CSS variables as `style.css`) |
+| `features.js` | all behaviour for the five features (self-contained, no dependencies) |
+
 ## Notes
 
 - Music starts only after a user gesture (browser autoplay rules) and can be

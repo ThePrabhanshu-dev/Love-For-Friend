@@ -19,6 +19,12 @@ const CONFIG = {
   music: {
     src: "music/romanticMusic.wav",
     volume: 0.5
+  },
+
+  // Password for the hidden "secret message" section. Change it to
+  // anything you like and share it with the person you love.
+  secret: {
+    password: "friend"
   }
 
 };
